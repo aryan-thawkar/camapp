@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Room</title>
+
+<style>
+body{
+margin:0;
+font-family:sans-serif;
+background:#111;
+color:#fff;
+display:flex;
+height:100vh;
+}
+
+#videos{
+flex:3;
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+padding:10px;
+}
+
+video{
+width:300px;
+background:#000;
+border-radius:8px;
+}
+
+#chat{
+flex:1;
+display:flex;
+flex-direction:column;
+border-left:1px solid #333;
+}
+
+#messages{
+flex:1;
+overflow:auto;
+padding:10px;
+}
+
+#input{
+display:flex;
+}
+
+input{
+flex:1;
+padding:10px;
+}
+
+button{
+padding:10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="videos">
+<video id="localVideo" autoplay muted playsinline></video>
+</div>
+
+<div id="chat">
+<div id="messages"></div>
+
+<div id="input">
+<input id="msg" placeholder="Message">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<button onclick="shareScreen()">Share Screen</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+
+const localVideo = document.getElementById("localVideo");
+
+navigator.mediaDevices
+.getUserMedia({video:true,audio:true})
+.then(stream=>{
+localVideo.srcObject = stream;
+});
+
+function sendMessage(){
+const input = document.getElementById("msg");
+
+socket.emit("chat-message", input.value);
+
+input.value="";
+}
+
+socket.on("chat-message",(msg)=>{
+const div=document.createElement("div");
+div.textContent=msg;
+document.getElementById("messages").appendChild(div);
+});
+
+async function shareScreen(){
+const screen =
+await navigator.mediaDevices.getDisplayMedia({
+video:true
+});
+
+localVideo.srcObject = screen;
+}
+</script>
+
+</body>
+</html>
